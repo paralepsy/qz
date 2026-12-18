@@ -1,6 +1,5 @@
 #include "args.h"
 
-#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -36,8 +35,8 @@ void qz_args_help(const char * const prog) {
 #endif
 }
 
-qz_args qz_args_parse(const int argc, const char * const * argv) {
-  qz_args args = {0};
+qz_args qz_args_parse(const int argc, char ** argv) {
+  qz_args args = {.amount = 10, .difficulty = strdup("medium")};
 
   for (int i = 1; i < argc; i++) {
     const char * const arg = argv[i];
@@ -59,7 +58,7 @@ qz_args qz_args_parse(const int argc, const char * const * argv) {
 
       const char * const next = argv[i++];
       args.amount = atoi(next);
-      if (!args.amount)
+      if (!args.amount || args.amount > 50)
         qz_fatalf("invalid parameter after -a|--amount instead of 1-50: %s",
                   next);
 
