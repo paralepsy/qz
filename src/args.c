@@ -1,0 +1,101 @@
+#include "args.h"
+
+#include <inttypes.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "util.h"
+
+#ifndef QZ_VERSION
+  #error QZ_VERSION is undefined
+#endif
+
+void qz_args_version(void) { puts("qz " QZ_VERSION); }
+
+void qz_args_help(const char * const prog) {
+  qz_args_version();
+  puts("simple terminal c99 quiz program with both opentdb and custom quiz "
+       "support");
+  printf("\n%s\n", prog);
+
+  puts("\t-v, --version\n\t\tprint version information and quit");
+  puts("\t-h, --help\n\t\tprint help information and quit");
+  puts("\t-f, --file\n\t\tspecify an input quiz file instead of fetching one "
+       "from OpenTDB");
+  puts("\t-a, --amount\n\t\tspecify the amount of questions (>=1); if "
+       "-f|--file is unset, only upto 50 is allowed");
+  puts("\t-c, --category\n\t\tspecify the category; if it loosely matches a "
+       "OpenTDB category, we specify it to the API too");
+  puts("\t-t, --type\n\t\tspecify the type of question: `multiple`, `boolean`, "
+       "or `both`");
+  puts("\t-d, --difficulty\n\t\tspecify the difficulty; if it loosely matches "
+       "a OpenTDB difficulty, we specify it to the API too");
+
+#ifdef QZ_OFFLINE
+  puts("\nNOTE: this build does not support fetching quizzes from OpenTDB");
+#endif
+}
+
+qz_args qz_args_parse(const int argc, const char * const * argv) {
+  qz_args args = {0};
+
+  for (int i = 1; i < argc; i++) {
+    const char * const arg = argv[i];
+
+    if (!strcmp(arg, "-v") || !strcmp(arg, "--version")) {
+      qz_args_version();
+      exit(EXIT_SUCCESS);
+    } else if (!strcmp(arg, "-h") || !strcmp(arg, "--help")) {
+      qz_args_help(argv[0]);
+      exit(EXIT_SUCCESS);
+    } else if (!strcmp(arg, "-f") || !strcmp(arg, "--file")) {
+      if (i + 1 >= argc)
+        qz_fatal("expected parameter after -f|--file");
+
+      args.file = argv[i++];
+    } else if (!strcmp(arg, "-a") || !strcmp(arg, "--amount")) {
+      if (i + 1 >= argc)
+        qz_fatal("expected parameter after -a|--amount");
+
+      const char * const next = argv[i++];
+      args.amount = atoi(next);
+      if (!args.amount)
+        qz_fatalf("invalid parameter after -a|--amount instead of 1-50: %s",
+                  next);
+
+    } else if (!strcmp(arg, "-c") || !strcmp(arg, "--category")) {
+      if (i + 1 >= argc)
+        qz_fatal("expected parameter after -c|--category");
+
+      args.category = argv[i++];
+    } else if (!strcmp(arg, "-t") || !strcmp(arg, "--type")) {
+      if (i + 1 >= argc)
+        qz_fatal("expected parameter after -t|--type");
+
+      const char * const param = argv[i++];
+      if (!strcmp(param, "both"))
+        args.type = QZ_TYPE_BOTH;
+      else if (!strcmp(param, "multiple"))
+        args.type = QZ_TYPE_MULTIPLE;
+      else if (!strcmp(param, "boolean"))
+        args.type = QZ_TYPE_BOOLEAN;
+      else
+        qz_fatalf("expected auto|boolean|multiple after -t|--type: %s", param);
+
+    } else if (!strcmp(arg, "-d") || !strcmp(arg, "--difficulty")) {
+      if (i + 1 >= argc)
+        qz_fatal("expected parameter after -d|--difficulty");
+
+      args.difficulty = argv[i++];
+    } else
+      qz_fatalf("encountered unrecognized argument: %s", arg);
+  }
+
+#ifdef QZ_OFFLINE
+  if (!args.file)
+    qz_fatal("a file was not supplied and this build does not have online "
+             "capabilities");
+#endif
+
+  return args;
+}
