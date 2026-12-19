@@ -51,27 +51,26 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -f|--file");
 
-      args.file = argv[i++];
+      args.file = argv[++i];
     } else if (!strcmp(arg, "-a") || !strcmp(arg, "--amount")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -a|--amount");
 
-      const char * const next = argv[i++];
+      const char * const next = argv[++i];
       args.amount = atoi(next);
       if (!args.amount || args.amount > 50)
         qz_fatalf("invalid parameter after -a|--amount instead of 1-50: %s",
                   next);
-
     } else if (!strcmp(arg, "-c") || !strcmp(arg, "--category")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -c|--category");
 
-      args.category = argv[i++];
+      args.category = argv[++i];
     } else if (!strcmp(arg, "-t") || !strcmp(arg, "--type")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -t|--type");
 
-      const char * const param = argv[i++];
+      const char * const param = argv[++i];
       if (!strcmp(param, "both"))
         args.type = QZ_TYPE_BOTH;
       else if (!strcmp(param, "multiple"))
@@ -80,7 +79,6 @@ qz_args qz_args_parse(const int argc, char ** argv) {
         args.type = QZ_TYPE_BOOLEAN;
       else
         qz_fatalf("expected auto|boolean|multiple after -t|--type: %s", param);
-
     } else if (!strcmp(arg, "-d") || !strcmp(arg, "--difficulty")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -d|--difficulty");
@@ -95,6 +93,9 @@ qz_args qz_args_parse(const int argc, char ** argv) {
     qz_fatal("a file was not supplied and this build does not have online "
              "capabilities");
 #endif
+
+  printf("category=%s\namount=%d\ndifficulty=%s\nfile=%s\n", args.category,
+         args.amount, args.difficulty, args.file);
 
   return args;
 }

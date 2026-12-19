@@ -1,4 +1,5 @@
 /compile_flags.txt
-/src/clog.h
 /src/yyjson*
+/src/clog.h
+/src/sds*
 /qz
