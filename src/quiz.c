@@ -10,5 +10,7 @@
 yyjson_doc * qz_json(qz_args args);
 
 void qz_quiz(qz_args args) {
-  yyjson_doc * doc = qz_json(args); // i hate clang-format
+  yyjson_doc * doc = qz_json(args);
+  // qz_exec(doc);
+  yyjson_doc_free(doc);
 }

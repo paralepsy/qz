@@ -52,7 +52,7 @@ yyjson_doc * qz_json(qz_args args) {
   if (args.type && args.type != QZ_TYPE_BOTH) {
     if (args.type == QZ_TYPE_BOOLEAN)
       curl_url_set(url, CURLUPART_QUERY, "type=boolean", CURLU_APPENDQUERY);
-    else if (args.type == QZ_TYPE_MULTIPLE) // why not just `else`? hackers
+    else if (args.type == QZ_TYPE_MULTIPLE) // why not just else? hackers
       curl_url_set(url, CURLUPART_QUERY, "type=multiple", CURLU_APPENDQUERY);
   }
 

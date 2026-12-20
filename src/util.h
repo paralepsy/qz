@@ -11,10 +11,13 @@
 #include "clog.h"
 // IWYU pragma: end_exports
 
-#define qz_fatal(format) (clog(clog_error, format), exit(EXIT_FAILURE))
+extern int qz_priority;
+
+#define qz_fatal(format)                                                       \
+  (clogp(clog_error, qz_priority, format), exit(EXIT_FAILURE))
 
 #define qz_fatalf(format, ...)                                                 \
-  (clog(clog_error, format, __VA_ARGS__), exit(EXIT_FAILURE))
+  (clogp(clog_error, qz_priority, format, __VA_ARGS__), exit(EXIT_FAILURE))
 
 static inline bool qz_regex_match(const char * const pattern,
                                   const char * const text) {
