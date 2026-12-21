@@ -1,9 +1,5 @@
 #include "quiz.h"
 
-#include <curl/curl.h>
-#include <curl/easy.h>
-#include <curl/urlapi.h>
-
 #include "args.h"
 #include "yyjson.h"
 

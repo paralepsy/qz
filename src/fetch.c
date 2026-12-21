@@ -1,5 +1,4 @@
 #include <curl/curl.h>
-#include <curl/urlapi.h>
 
 #include "args.h"
 #include "sds.h"
