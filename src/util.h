@@ -13,11 +13,8 @@
 
 extern int qz_priority;
 
-#define qz_fatal(format)                                                       \
-  (clogp(clog_error, qz_priority, format), exit(EXIT_FAILURE))
-
-#define qz_fatalf(format, ...)                                                 \
-  (clogp(clog_error, qz_priority, format, __VA_ARGS__), exit(EXIT_FAILURE))
+#define qz_fatal(format, ...)                                                  \
+  (clogp(clog_error, qz_priority, format, ##__VA_ARGS__), exit(EXIT_FAILURE))
 
 static inline bool qz_regex_match(const char * const pattern,
                                   const char * const text) {
@@ -25,7 +22,7 @@ static inline bool qz_regex_match(const char * const pattern,
   regmatch_t matches[1] = {0};
 
   if (regcomp(&regex, pattern, REG_EXTENDED | REG_ICASE | REG_NOSUB))
-    qz_fatalf("failed to compile regex: %s", pattern);
+    qz_fatal("failed to compile regex: %s", pattern);
 
   bool out = false;
   if (!regexec(&regex, text, 1, matches, 0))

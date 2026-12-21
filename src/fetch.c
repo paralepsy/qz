@@ -23,8 +23,8 @@ yyjson_doc * qz_json(qz_args args) {
                                         NULL, &err);
 
     if (!doc)
-      qz_fatalf("(yy)json read error (%u): %s at position %zu\n", err.code,
-                err.msg, err.pos);
+      qz_fatal("(yy)json read error (%u): %s at position %zu\n", err.code,
+               err.msg, err.pos);
 
     return doc;
 #ifndef QZ_OFFLINE
@@ -78,7 +78,7 @@ yyjson_doc * qz_json(qz_args args) {
 
   if (res || curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code) ||
       code != 200)
-    qz_fatalf("failed to query opentdb: HTTP %ld", code);
+    qz_fatal("failed to query opentdb: HTTP %ld", code);
 
   curl_easy_cleanup(curl);
   curl_global_cleanup();
@@ -90,8 +90,8 @@ yyjson_doc * qz_json(qz_args args) {
                                       NULL, &err);
 
   if (!doc)
-    qz_fatalf("(yy)json read error (%u): %s at position %zu\n", err.code,
-              err.msg, err.pos);
+    qz_fatal("(yy)json read error (%u): %s at position %zu\n", err.code,
+             err.msg, err.pos);
 
   puts(s);
   sdsfree(s);

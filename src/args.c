@@ -62,8 +62,8 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       const char * const next = argv[++i];
       args.amount = atoi(next);
       if (!args.amount || args.amount > 50)
-        qz_fatalf("invalid parameter after -a --amount instead of 1-%s: %s",
-                  args.file ? "..." : "50", next);
+        qz_fatal("invalid parameter after -a --amount instead of 1-%s: %s",
+                 args.file ? "..." : "50", next);
     } else if (!strcmp(arg, "-c") || !strcmp(arg, "--category")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -c --category");
@@ -81,14 +81,14 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       else if (!strcmp(param, "boolean"))
         args.type = QZ_TYPE_BOOLEAN;
       else
-        qz_fatalf("invalid parameter after -t --type instead of both, boolean, "
-                  "or multiple: %s",
-                  param);
+        qz_fatal("invalid parameter after -t --type instead of both, boolean, "
+                 "or multiple: %s",
+                 param);
     } else if (!strcmp(arg, "-d") || !strcmp(arg, "--difficulty")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -d --difficulty");
 
-      args.difficulty = argv[i++];
+      args.difficulty = argv[++i];
     } else if (!strcmp(arg, "-l") || !strcmp(arg, "--logging")) {
       if (i + 1 >= argc)
         qz_fatal("expected parameter after -l --logging");
@@ -105,11 +105,11 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       else if (!strcmp(param, "error"))
         qz_priority = CLOG_PRIORITY_ERROR;
       else
-        qz_fatalf("invalid parameter after -l --logging instead of none, "
-                  "debug, info, warn or error: %s",
-                  param);
+        qz_fatal("invalid parameter after -l --logging instead of none, "
+                 "debug, info, warn or error: %s",
+                 param);
     } else
-      qz_fatalf("encountered unrecognized argument: %s", arg);
+      qz_fatal("encountered unrecognized argument: %s", arg);
   }
 
 #ifdef QZ_OFFLINE
