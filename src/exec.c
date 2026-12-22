@@ -40,14 +40,14 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     if (!correct_answer || !yyjson_is_str(correct_answer))
       continue;
 
-    int outlength = 0;
-    char * cabuf =
-        curl_easy_unescape(NULL, yyjson_get_str(correct_answer), 0, &outlength);
-
     yyjson_val * incorrect_answers =
         yyjson_obj_get(result, "incorrect_answers");
     if (!incorrect_answers || !yyjson_is_arr(incorrect_answers))
       continue;
+
+    int outlength = 0;
+    char * cabuf =
+        curl_easy_unescape(NULL, yyjson_get_str(correct_answer), 0, &outlength);
 
     yyjson_val * incorrect_answer = NULL;
     size_t idx2 = 0, max2 = 0;
@@ -81,7 +81,7 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     qz_tolower(uabuf);
     qz_tolower(cabuf);
 
-    if (strstr(cabuf, uabuf))
+    if (!strcasecmp(cabuf, uabuf))
       puts("CORRECT\n");
     else
       puts("INCORRECT\n");
