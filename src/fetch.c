@@ -13,9 +13,7 @@ size_t qz_write(char * buffer, size_t size, size_t nmemb, void * s) {
 }
 
 yyjson_doc * qz_json(qz_args args) {
-#ifndef QZ_OFFLINE
   if (args.file) {
-#endif
     yyjson_read_err err = {0};
     yyjson_doc * doc = yyjson_read_file(args.file,
                                         YYJSON_READ_ALLOW_COMMENTS |
@@ -23,16 +21,15 @@ yyjson_doc * qz_json(qz_args args) {
                                         NULL, &err);
 
     if (!doc)
-      qz_fatal("(yy)json read error (%u): %s at position %zu\n", err.code,
+      qz_error("(yy)json read error (%u): %s at position %zu\n", err.code,
                err.msg, err.pos);
 
     return doc;
-#ifndef QZ_OFFLINE
   }
 
   CURLU * url = curl_url();
   if (!url)
-    qz_fatal("failed to dynamically generate URL");
+    qz_error("failed to dynamically generate URL");
 
   curl_url_set(url, CURLUPART_URL, "https://opentdb.com/api.php?encode=url3986",
                0);
@@ -65,7 +62,7 @@ yyjson_doc * qz_json(qz_args args) {
   CURL * curl = curl_easy_init();
 
   if (!curl)
-    qz_fatal("failed to initialize curl");
+    qz_error("failed to initialize curl");
 
   curl_easy_setopt(curl, CURLOPT_CURLU, url);
 
@@ -78,7 +75,7 @@ yyjson_doc * qz_json(qz_args args) {
 
   if (res || curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code) ||
       code != 200)
-    qz_fatal("failed to query opentdb: HTTP %ld", code);
+    qz_error("failed to query opentdb: HTTP %ld", code);
 
   curl_easy_cleanup(curl);
   curl_global_cleanup();
@@ -90,11 +87,10 @@ yyjson_doc * qz_json(qz_args args) {
                                       NULL, &err);
 
   if (!doc)
-    qz_fatal("(yy)json read error (%u): %s at position %zu\n", err.code,
+    qz_error("(yy)json read error (%u): %s at position %zu\n", err.code,
              err.msg, err.pos);
 
-  puts(s);
+  qz_debug("%s", s);
   sdsfree(s);
   return doc;
-#endif
 }

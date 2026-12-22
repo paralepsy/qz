@@ -8,6 +8,6 @@ void qz_exec(qz_args args, yyjson_doc * doc);
 
 void qz_quiz(qz_args args) {
   yyjson_doc * doc = qz_json(args);
-  qz_exec(doc);
+  qz_exec(args, doc);
   yyjson_doc_free(doc);
 }

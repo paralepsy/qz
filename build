@@ -1,15 +1,13 @@
 #!/bin/sh
 set -e
 
-[ -n "${DEBUG+x}" ] && CFLAGS="${CFLAGS:-} -fsanitize=address,undefined -g -DAWSM_DEBUG"
-[ -n "${SMALL+x}" ] && CFLAGS="${CFLAGS:-} -Os -s -Wl,--gc-sections"
-[ -n "${VFAST+x}" ] && CFLAGS="${CFLAGS:-} -O3"
-
-[ -n "${OFFLINE+x}" ] && CFLAGS="${CFLAGS:-} -DQZ_OFFLINE"
-[ -z "${OFFLINE-}"  ] && CFLAGS="${CFLAGS:-} -lcurl"
+[ -n "${DEBUG+x}"    ] && CFLAGS="${CFLAGS:-} -fsanitize=address,undefined -g -DAWSM_DEBUG"
+[ -n "${SMALL+x}"    ] && CFLAGS="${CFLAGS:-} -Os -s -Wl,--gc-sections"
+[ -n "${VFAST+x}"    ] && CFLAGS="${CFLAGS:-} -O3"
+[ -z "${CURLFLAGS-}" ] && CURLFLAGS="-lcurl"
 
 : "${CC:=clang}"
-CFLAGS="${CFLAGS:-} -std=gnu99 -Wall -Wextra -Wpedantic -Wno-gnu-zero-variadic-macro-arguments -DQZ_VERSION=\"1.0.0\""
+CFLAGS="${CFLAGS:-} ${CURLFLAGS} -std=gnu99 -Wall -Wextra -Wpedantic -Wno-gnu-zero-variadic-macro-arguments -DQZ_VERSION=\"1.0.0\""
 : "${FC:=clang-format}"
 : "${FFLAGS:=-i}"
 : "${TARGET:=qz}"

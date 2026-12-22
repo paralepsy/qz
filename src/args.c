@@ -32,10 +32,6 @@ void qz_args_help(const char * const prog) {
        "easy, medium (default), or hard, we specify it to the API too");
   puts("\t-l, --logging\n\t\tspecify the logging level; none, debug, "
        "info (default), warn, or error");
-
-#ifdef QZ_OFFLINE
-  puts("\nNOTE: this build does not support fetching quizzes from OpenTDB");
-#endif
 }
 
 qz_args qz_args_parse(const int argc, char ** argv) {
@@ -52,26 +48,26 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       exit(EXIT_SUCCESS);
     } else if (!strcmp(arg, "-f") || !strcmp(arg, "--file")) {
       if (i + 1 >= argc)
-        qz_fatal("expected parameter after -f --file");
+        qz_error("expected parameter after -f --file");
 
       args.file = argv[++i];
     } else if (!strcmp(arg, "-a") || !strcmp(arg, "--amount")) {
       if (i + 1 >= argc)
-        qz_fatal("expected parameter after -a --amount");
+        qz_error("expected parameter after -a --amount");
 
       const char * const next = argv[++i];
       args.amount = atoi(next);
       if (!args.amount || args.amount > 50)
-        qz_fatal("invalid parameter after -a --amount instead of 1-%s: %s",
+        qz_error("invalid parameter after -a --amount instead of 1-%s: %s",
                  args.file ? "..." : "50", next);
     } else if (!strcmp(arg, "-c") || !strcmp(arg, "--category")) {
       if (i + 1 >= argc)
-        qz_fatal("expected parameter after -c --category");
+        qz_error("expected parameter after -c --category");
 
       args.category = argv[++i];
     } else if (!strcmp(arg, "-t") || !strcmp(arg, "--type")) {
       if (i + 1 >= argc)
-        qz_fatal("expected parameter after -t --type");
+        qz_error("expected parameter after -t --type");
 
       const char * const param = argv[++i];
       if (!strcmp(param, "both"))
@@ -81,17 +77,17 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       else if (!strcmp(param, "boolean"))
         args.type = QZ_TYPE_BOOLEAN;
       else
-        qz_fatal("invalid parameter after -t --type instead of both, boolean, "
+        qz_error("invalid parameter after -t --type instead of both, boolean, "
                  "or multiple: %s",
                  param);
     } else if (!strcmp(arg, "-d") || !strcmp(arg, "--difficulty")) {
       if (i + 1 >= argc)
-        qz_fatal("expected parameter after -d --difficulty");
+        qz_error("expected parameter after -d --difficulty");
 
       args.difficulty = argv[++i];
     } else if (!strcmp(arg, "-l") || !strcmp(arg, "--logging")) {
       if (i + 1 >= argc)
-        qz_fatal("expected parameter after -l --logging");
+        qz_error("expected parameter after -l --logging");
 
       const char * const param = argv[++i];
       if (!strcmp(param, "none"))
@@ -105,21 +101,14 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       else if (!strcmp(param, "error"))
         qz_priority = CLOG_PRIORITY_ERROR;
       else
-        qz_fatal("invalid parameter after -l --logging instead of none, "
+        qz_error("invalid parameter after -l --logging instead of none, "
                  "debug, info, warn or error: %s",
                  param);
     } else
-      qz_fatal("encountered unrecognized argument: %s", arg);
+      qz_error("encountered unrecognized argument: %s", arg);
   }
 
-#ifdef QZ_OFFLINE
-  if (!args.file)
-    qz_fatal("a file was not supplied and this build does not have online "
-             "capabilities");
-#endif
-
-  printf("category=%s\namount=%d\ndifficulty=%s\nfile=%s\n", args.category,
-         args.amount, args.difficulty, args.file);
-
+  qz_debug("category=%s\namount=%d\ndifficulty=%s\nfile=%s\n", args.category,
+           args.amount, args.difficulty, args.file);
   return args;
 }
