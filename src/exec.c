@@ -78,23 +78,24 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     dif = dif ? qz_unescape(dif) : NULL;
     printf("%s%s %s[%s%s%s%s] [%s]%s\n", QZ_CYAN, q, QZ_GRAY, QZ_IGRAY,
            cat ? cat : "?", QZ_RESET, QZ_GRAY, dif ? dif : "?", QZ_RESET);
+    curl_free(q);
     if (cat)
       curl_free((void *)cat);
-    if (dif)
-      curl_free((void *)dif);
 
+    int i = 0;
     yyjson_arr_foreach(incorrect_answers, idx2, max2, incorrect_answer) {
+      i++;
       if (idx2 == target)
-        printf("%s- %s%s\n", QZ_GRAY, QZ_RESET, cabuf);
+        printf("%s%d) %s%s\n", QZ_GRAY, i++, QZ_RESET, cabuf);
       if (!yyjson_is_str(incorrect_answer))
         continue;
       char * unescape = qz_unescape(yyjson_get_str(incorrect_answer));
-      printf("%s- %s%s\n", QZ_GRAY, QZ_RESET, unescape);
+      printf("%s%d) %s%s\n", QZ_GRAY, i, QZ_RESET, unescape);
       curl_free(unescape);
     }
 
     if (target == max2)
-      printf("%s- %s%s\n", QZ_GRAY, QZ_RESET, cabuf);
+      printf("%s%d) %s%s\n", QZ_GRAY, i, QZ_RESET, cabuf);
 
     printf("%s=> %s", QZ_GRAY, QZ_RESET);
     fflush(stdout); // don't forget to flush
@@ -114,13 +115,16 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     }
     total += gain;
 
-    if (!strcasecmp(cabuf, uabuf) && (score += gain))
+    if (((atoi(uabuf) == (int)(target + 1)) ||
+         (strcasecmp(uabuf, cabuf) == 0)) &&
+        (score += gain))
       printf("%s=> correct, +%zu!%s\n\n", QZ_GREEN, gain, QZ_RESET);
     else
       printf("%s=> incorrect, +0! it was %s%s%s\n\n", QZ_RED, QZ_IRED, ocabuf,
              QZ_RESET);
 
     free(ocabuf);
+    curl_free((void *)dif);
     curl_free(cabuf);
   }
 

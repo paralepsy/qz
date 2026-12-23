@@ -77,6 +77,7 @@ yyjson_doc * qz_json(qz_args args) {
       code != 200)
     qz_error("failed to query opentdb: HTTP %ld", code);
 
+  curl_url_cleanup(url);
   curl_easy_cleanup(curl);
   curl_global_cleanup();
 
