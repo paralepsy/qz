@@ -109,11 +109,11 @@ qz_args qz_args_parse(const int argc, char ** argv) {
   }
 
   qz_debug("category=%s\namount=%d\ndifficulty=%s\nfile=%s\ntype=%s\n",
-           args.category, args.amount, args.difficulty, args.file,
-           args.type
-               ? (args.type == QZ_TYPE_BOOLEAN
-                      ? "boolean"
-                      : (args.type == QZ_TYPE_MULTIPLE ? "multiple" : "?"))
-               : "all");
+           args.category ? args.category : "", args.amount,
+           args.difficulty ? args.difficulty : "", args.file ? args.file : "",
+           args.type ? (args.type == QZ_TYPE_BOOLEAN
+                            ? "boolean"
+                            : (args.type == QZ_TYPE_MULTIPLE ? "multiple" : ""))
+                     : "all");
   return args;
 }

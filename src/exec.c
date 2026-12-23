@@ -177,7 +177,7 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
       printf("%s=> correct, %zu point(s)!%s\n\n", QZ_GREEN, gain, QZ_RESET);
     else
       printf("%s=> incorrect, no points! it was answer %zu, %s%s%s\n\n", QZ_RED,
-             target, QZ_IRED, ocor, QZ_RESET);
+             target + 1, QZ_IRED, ocor, QZ_RESET);
 
     free(ocor);
     if (!args.file)
