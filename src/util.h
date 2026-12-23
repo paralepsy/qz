@@ -3,6 +3,7 @@
 
 // IWYU pragma: begin_exports
 #include <ctype.h>
+#include <curl/curl.h>
 #include <regex.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -18,6 +19,13 @@ extern int qz_priority;
 
 #define qz_error(format, ...)                                                  \
   (clogp(clog_error, qz_priority, format, ##__VA_ARGS__), exit(EXIT_FAILURE))
+
+static inline char * qz_unescape(const char * string) {
+  char * out = curl_easy_unescape(NULL, string, 0, NULL);
+  if (!out)
+    qz_error("curl_easy_unescape failed");
+  return out;
+}
 
 static inline bool qz_regex_match(const char * const pattern,
                                   const char * const text) {

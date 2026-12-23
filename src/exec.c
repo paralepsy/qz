@@ -23,8 +23,8 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
   if (!results || !yyjson_is_arr(results))
     return;
 
+  size_t idx = 0, max = 0, score = 0, total = 0;
   yyjson_val * result = NULL;
-  size_t idx = 0, max = 0;
   char uabuf[256] = {0};
 
   yyjson_arr_foreach(results, idx, max, result) {
@@ -42,6 +42,18 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
         continue;
     }
 
+    yyjson_val * difficulty = yyjson_obj_get(result, "difficulty");
+    const char * dif = yyjson_get_str(difficulty);
+    if (!difficulty || !yyjson_is_str(difficulty) ||
+        (args.difficulty && args.file && strcmp(dif, args.difficulty)))
+      continue;
+
+    yyjson_val * category = yyjson_obj_get(result, "category");
+    const char * cat = yyjson_get_str(category);
+    if (!category || !yyjson_is_str(category) ||
+        (args.category && args.file && strcmp(cat, args.category)))
+      continue;
+
     yyjson_val * question = yyjson_obj_get(result, "question");
     if (!question || !yyjson_is_str(question))
       continue;
@@ -55,35 +67,28 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     if (!incorrect_answers || !yyjson_is_arr(incorrect_answers))
       continue;
 
-    char * cabuf =
-        curl_easy_unescape(NULL, yyjson_get_str(correct_answer), 0, NULL);
+    char * cabuf = qz_unescape(yyjson_get_str(correct_answer));
 
     size_t idx2 = 0, max2 = 0,
            target = rand() % (yyjson_arr_size(incorrect_answers) + 1);
     yyjson_val * incorrect_answer = NULL;
 
-    char * q = curl_easy_unescape(NULL, yyjson_get_str(question), 0, NULL);
-
-    yyjson_val * category = yyjson_obj_get(result, "category");
-    const char * cat = NULL;
-    if (category && yyjson_is_str(category))
-      cat = curl_easy_unescape(NULL, yyjson_get_str(category), 0, NULL);
-
-    yyjson_val * difficulty = yyjson_obj_get(result, "difficulty");
-    const char * dif = NULL;
-    if (difficulty && yyjson_is_str(difficulty))
-      dif = curl_easy_unescape(NULL, yyjson_get_str(difficulty), 0, NULL);
-
+    char * q = qz_unescape(yyjson_get_str(question));
+    cat = cat ? qz_unescape(cat) : NULL;
+    dif = dif ? qz_unescape(dif) : NULL;
     printf("%s%s %s[%s%s%s%s] [%s]%s\n", QZ_CYAN, q, QZ_GRAY, QZ_IGRAY,
            cat ? cat : "?", QZ_RESET, QZ_GRAY, dif ? dif : "?", QZ_RESET);
+    if (cat)
+      curl_free((void *)cat);
+    if (dif)
+      curl_free((void *)dif);
 
     yyjson_arr_foreach(incorrect_answers, idx2, max2, incorrect_answer) {
       if (idx2 == target)
         printf("%s- %s%s\n", QZ_GRAY, QZ_RESET, cabuf);
       if (!yyjson_is_str(incorrect_answer))
         continue;
-      char * unescape =
-          curl_easy_unescape(NULL, yyjson_get_str(incorrect_answer), 0, NULL);
+      char * unescape = qz_unescape(yyjson_get_str(incorrect_answer));
       printf("%s- %s%s\n", QZ_GRAY, QZ_RESET, unescape);
       curl_free(unescape);
     }
@@ -100,14 +105,24 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     qz_tolower(uabuf);
     qz_tolower(cabuf);
 
-    if (!strcasecmp(cabuf, uabuf))
-      printf("%s=> correct!%s\n\n", QZ_GREEN, QZ_RESET);
+    size_t gain = 1;
+    if (!args.file && dif) {
+      if (!strcmp(dif, "medium"))
+        gain = 2;
+      if (!strcmp(dif, "hard"))
+        gain = 3;
+    }
+    total += gain;
+
+    if (!strcasecmp(cabuf, uabuf) && (score += gain))
+      printf("%s=> correct, +%zu!%s\n\n", QZ_GREEN, gain, QZ_RESET);
     else
-      printf("%s=> incorrect! it was %s%s%s\n\n", QZ_RED, QZ_IRED, ocabuf,
+      printf("%s=> incorrect, +0! it was %s%s%s\n\n", QZ_RED, QZ_IRED, ocabuf,
              QZ_RESET);
 
     free(ocabuf);
-    curl_free(q);
     curl_free(cabuf);
   }
+
+  printf("%s=> you scored %zu/%zu!%s\n", QZ_CYAN, score, total, QZ_RESET);
 }

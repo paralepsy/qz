@@ -35,7 +35,7 @@ void qz_args_help(const char * const prog) {
 }
 
 qz_args qz_args_parse(const int argc, char ** argv) {
-  qz_args args = {.amount = 10, .difficulty = strdup("medium")};
+  qz_args args = {.amount = 10};
 
   for (int i = 1; i < argc; i++) {
     const char * const arg = argv[i];
