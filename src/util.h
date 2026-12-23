@@ -9,10 +9,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "args.h"
 #include "clog.h"
 // IWYU pragma: end_exports
 
 extern int qz_priority;
+
+#define qz_info(format, ...)                                                   \
+  (clogp(clog_info, qz_priority, format, ##__VA_ARGS__))
+
+#define qz_warn(format, ...)                                                   \
+  (clogp(clog_warn, qz_priority, format, ##__VA_ARGS__))
 
 #define qz_debug(format, ...)                                                  \
   (clogp(clog_debug, qz_priority, format, ##__VA_ARGS__))
@@ -20,7 +27,9 @@ extern int qz_priority;
 #define qz_error(format, ...)                                                  \
   (clogp(clog_error, qz_priority, format, ##__VA_ARGS__), exit(EXIT_FAILURE))
 
-static inline char * qz_unescape(const char * string) {
+static inline char * qz_unescape(const char * string, qz_args args) {
+  if (args.file)
+    return (char *)string;
   char * out = curl_easy_unescape(NULL, string, 0, NULL);
   if (!out)
     qz_error("curl_easy_unescape failed");

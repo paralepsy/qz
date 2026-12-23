@@ -4,7 +4,7 @@
 #include <stdbool.h>
 
 typedef enum qz_type {
-  QZ_TYPE_BOTH,
+  QZ_TYPE_ALL,
   QZ_TYPE_BOOLEAN,
   QZ_TYPE_MULTIPLE,
 } qz_type;

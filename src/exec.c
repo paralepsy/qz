@@ -19,9 +19,14 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
   srand(time(NULL));
   yyjson_val * root = yyjson_doc_get_root(doc);
 
+  yyjson_val * response_code = yyjson_obj_get(root, "response_code");
+  int res = yyjson_get_int(response_code);
+  if (response_code && yyjson_is_int(response_code) && res)
+    qz_error("quizfile's `response_code` is nonzero: %d", res);
+
   yyjson_val * results = yyjson_obj_get(root, "results");
   if (!results || !yyjson_is_arr(results))
-    return;
+    qz_error("quizfile does not contain the `results` array");
 
   size_t idx = 0, max = 0, score = 0, total = 0;
   yyjson_val * result = NULL;
@@ -29,103 +34,156 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
 
   yyjson_arr_foreach(results, idx, max, result) {
     if (!yyjson_is_obj(result))
-      qz_error("every item in 'results' must be an object");
+      qz_error("every item in `results` must be an object");
 
-    if (args.type && args.file) {
-      yyjson_val * type = yyjson_obj_get(result, "type");
-
-      if (!type || !yyjson_is_str(type) ||
-          (!strcmp(yyjson_get_str(type), "boolean") &&
-           args.type != QZ_TYPE_BOOLEAN) ||
-          (!strcmp(yyjson_get_str(type), "multiple") &&
-           args.type != QZ_TYPE_MULTIPLE))
-        continue;
+    yyjson_val * type = yyjson_obj_get(result, "type");
+    const char * typ = yyjson_get_str(type);
+    if (!type)
+      qz_info("question %zu is missing the `type` key, continuing", idx);
+    else if (!typ)
+      qz_info("question %zu's `type` key is not a string, continuing", idx);
+    if (args.type && (!typ || strcasecmp(typ, (args.type == QZ_TYPE_BOOLEAN)
+                                                  ? "boolean"
+                                                  : "multiple"))) {
+      qz_info("question %zu's `type` key does not match -t/--type, skipping",
+              idx);
+      continue;
     }
 
     yyjson_val * difficulty = yyjson_obj_get(result, "difficulty");
     const char * dif = yyjson_get_str(difficulty);
-    if (!difficulty || !yyjson_is_str(difficulty) ||
-        (args.difficulty && args.file && strcmp(dif, args.difficulty)))
+    if (!difficulty)
+      qz_info("question %zu is missing the `difficulty` key, continuing", idx);
+    else if (!dif)
+      qz_info("question %zu's `difficulty` key is not a string, continuing",
+              idx);
+    if (args.difficulty && (!dif || strcasecmp(args.difficulty, dif))) {
+      qz_info("question %zu's `difficulty` key does not match -d/--difficulty, "
+              "skipping",
+              idx);
       continue;
+    }
 
     yyjson_val * category = yyjson_obj_get(result, "category");
     const char * cat = yyjson_get_str(category);
-    if (!category || !yyjson_is_str(category) ||
-        (args.category && args.file && strcmp(cat, args.category)))
+    if (!category)
+      qz_info("question %zu is missing the `category` key, continuing", idx);
+    else if (!cat)
+      qz_info("question %zu's `category` key is not a string, continuing", idx);
+    if (args.category && (!cat || strcasecmp(args.category, cat))) {
+      qz_info("question %zu's `category` key does not match -d/--category, "
+              "skipping",
+              idx);
       continue;
+    }
 
     yyjson_val * question = yyjson_obj_get(result, "question");
-    if (!question || !yyjson_is_str(question))
+    const char * que = yyjson_get_str(question);
+    if (!question) {
+      qz_warn("question %zu is missing the `question` key, continuing", idx);
       continue;
+    } else if (!que) {
+      qz_warn("question %zu's `question` key is not a string, continuing", idx);
+      continue;
+    }
 
     yyjson_val * correct_answer = yyjson_obj_get(result, "correct_answer");
-    if (!correct_answer || !yyjson_is_str(correct_answer))
+    const char * cor = yyjson_get_str(correct_answer);
+    if (!correct_answer) {
+      qz_warn("question %zu is missing the `correct_answer` key, continuing",
+              idx);
       continue;
+    } else if (!cor) {
+      qz_warn("question %zu's `correct_answer` key is not a string, continuing",
+              idx);
+      continue;
+    }
 
     yyjson_val * incorrect_answers =
         yyjson_obj_get(result, "incorrect_answers");
-    if (!incorrect_answers || !yyjson_is_arr(incorrect_answers))
+    if (!incorrect_answers) {
+      qz_warn("question %zu is missing the `incorrect_answers` key, continuing",
+              idx);
       continue;
-
-    char * cabuf = qz_unescape(yyjson_get_str(correct_answer));
-
-    size_t idx2 = 0, max2 = 0,
-           target = rand() % (yyjson_arr_size(incorrect_answers) + 1);
-    yyjson_val * incorrect_answer = NULL;
-
-    char * q = qz_unescape(yyjson_get_str(question));
-    cat = cat ? qz_unescape(cat) : NULL;
-    dif = dif ? qz_unescape(dif) : NULL;
-    printf("%s%s %s[%s%s%s%s] [%s]%s\n", QZ_CYAN, q, QZ_GRAY, QZ_IGRAY,
-           cat ? cat : "?", QZ_RESET, QZ_GRAY, dif ? dif : "?", QZ_RESET);
-    curl_free(q);
-    if (cat)
-      curl_free((void *)cat);
-
-    int i = 0;
-    yyjson_arr_foreach(incorrect_answers, idx2, max2, incorrect_answer) {
-      i++;
-      if (idx2 == target)
-        printf("%s%d) %s%s\n", QZ_GRAY, i++, QZ_RESET, cabuf);
-      if (!yyjson_is_str(incorrect_answer))
-        continue;
-      char * unescape = qz_unescape(yyjson_get_str(incorrect_answer));
-      printf("%s%d) %s%s\n", QZ_GRAY, i, QZ_RESET, unescape);
-      curl_free(unescape);
+    } else if (!yyjson_is_arr(incorrect_answers)) {
+      qz_warn(
+          "question %zu's `incorrect_answers` key is not an array, continuing",
+          idx);
+      continue;
     }
 
-    if (target == max2)
-      printf("%s%d) %s%s\n", QZ_GRAY, i, QZ_RESET, cabuf);
+    cor = qz_unescape(cor, args);
+
+    size_t idx2 = 0, max2 = 0;
+    yyjson_val * incorrect_answer = NULL;
+
+    que = qz_unescape(que, args);
+    cat = cat ? qz_unescape(cat, args) : NULL;
+    dif = dif ? qz_unescape(dif, args) : NULL;
+    printf("%s%s %s[%s%s%s%s] [%s]%s\n", QZ_CYAN, que, QZ_GRAY, QZ_IGRAY,
+           cat ? cat : "?", QZ_RESET, QZ_GRAY, dif ? dif : "?", QZ_RESET);
+    if (!args.file) {
+      curl_free((void *)que);
+      if (cat)
+        curl_free((void *)cat);
+    }
+
+    size_t valid_count = 0;
+    yyjson_arr_foreach(incorrect_answers, idx2, max2, incorrect_answer) {
+      if (yyjson_is_str(incorrect_answer))
+        valid_count++;
+    }
+
+    size_t target = rand() % (valid_count + 1);
+    int i = 0;
+
+    yyjson_arr_foreach(incorrect_answers, idx2, max2, incorrect_answer) {
+      const char * inc = yyjson_get_str(incorrect_answer);
+      if (!inc)
+        continue;
+
+      if ((size_t)i == target)
+        printf("%s%d) %s%s\n", QZ_GRAY, ++i, QZ_RESET, cor);
+
+      char * unescape = qz_unescape(inc, args);
+      printf("%s%d) %s%s\n", QZ_GRAY, ++i, QZ_RESET, unescape);
+      if (!args.file)
+        curl_free(unescape);
+    }
+
+    if ((size_t)i == target)
+      printf("%s%d) %s%s\n", QZ_GRAY, ++i, QZ_RESET, cor);
 
     printf("%s=> %s", QZ_GRAY, QZ_RESET);
     fflush(stdout); // don't forget to flush
     fgets(uabuf, sizeof(uabuf), stdin);
 
-    char * ocabuf = strdup(cabuf);
+    char * ocor = strdup(cor);
     uabuf[strcspn(uabuf, "\n")] = '\0';
     qz_tolower(uabuf);
-    qz_tolower(cabuf);
+    qz_tolower((char *)cor);
 
     size_t gain = 1;
     if (!args.file && dif) {
-      if (!strcmp(dif, "medium"))
+      if (!strcasecmp(dif, "medium"))
         gain = 2;
-      if (!strcmp(dif, "hard"))
+      if (!strcasecmp(dif, "hard"))
         gain = 3;
     }
     total += gain;
 
-    if (((atoi(uabuf) == (int)(target + 1)) ||
-         (strcasecmp(uabuf, cabuf) == 0)) &&
+    if (((atoi(uabuf) == (int)(target + 1)) || (strcasecmp(uabuf, cor) == 0)) &&
         (score += gain))
-      printf("%s=> correct, +%zu!%s\n\n", QZ_GREEN, gain, QZ_RESET);
+      printf("%s=> correct, %zu point(s)!%s\n\n", QZ_GREEN, gain, QZ_RESET);
     else
-      printf("%s=> incorrect, +0! it was %s%s%s\n\n", QZ_RED, QZ_IRED, ocabuf,
-             QZ_RESET);
+      printf("%s=> incorrect, no points! it was answer %zu, %s%s%s\n\n", QZ_RED,
+             target, QZ_IRED, ocor, QZ_RESET);
 
-    free(ocabuf);
-    curl_free((void *)dif);
-    curl_free(cabuf);
+    free(ocor);
+    if (!args.file)
+      curl_free((void *)dif);
+    if (!args.file)
+      curl_free((void *)cor);
   }
 
   printf("%s=> you scored %zu/%zu!%s\n", QZ_CYAN, score, total, QZ_RESET);

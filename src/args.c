@@ -27,7 +27,7 @@ void qz_args_help(const char * const prog) {
   puts("\t-c, --category\n\t\tspecify the category; if it loosely matches a "
        "OpenTDB category, we specify it to the API too; empty by default");
   puts("\t-t, --type\n\t\tspecify the type of question: multiple, boolean, "
-       "or both (default)");
+       "or all (default)");
   puts("\t-d, --difficulty\n\t\tspecify the difficulty; if it loosely matches "
        "easy, medium (default), or hard, we specify it to the API too");
   puts("\t-l, --logging\n\t\tspecify the logging level; none, debug, "
@@ -70,14 +70,14 @@ qz_args qz_args_parse(const int argc, char ** argv) {
         qz_error("expected parameter after -t --type");
 
       const char * const param = argv[++i];
-      if (!strcmp(param, "both"))
-        args.type = QZ_TYPE_BOTH;
+      if (!strcmp(param, "all"))
+        args.type = QZ_TYPE_ALL;
       else if (!strcmp(param, "multiple"))
         args.type = QZ_TYPE_MULTIPLE;
       else if (!strcmp(param, "boolean"))
         args.type = QZ_TYPE_BOOLEAN;
       else
-        qz_error("invalid parameter after -t --type instead of both, boolean, "
+        qz_error("invalid parameter after -t --type instead of all, boolean, "
                  "or multiple: %s",
                  param);
     } else if (!strcmp(arg, "-d") || !strcmp(arg, "--difficulty")) {
@@ -108,7 +108,12 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       qz_error("encountered unrecognized argument: %s", arg);
   }
 
-  qz_debug("category=%s\namount=%d\ndifficulty=%s\nfile=%s\n", args.category,
-           args.amount, args.difficulty, args.file);
+  qz_debug("category=%s\namount=%d\ndifficulty=%s\nfile=%s\ntype=%s\n",
+           args.category, args.amount, args.difficulty, args.file,
+           args.type
+               ? (args.type == QZ_TYPE_BOOLEAN
+                      ? "boolean"
+                      : (args.type == QZ_TYPE_MULTIPLE ? "multiple" : "?"))
+               : "all");
   return args;
 }
