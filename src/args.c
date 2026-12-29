@@ -20,6 +20,7 @@ void qz_args_help(const char * const prog) {
 
   puts("\t-v, --version\n\t\tprint version information and quit");
   puts("\t-h, --help\n\t\tprint help information and quit");
+  puts("\t-l, --list\n\t\tlist all OpenTDB-compatible category names");
   puts("\t-f, --file\n\t\tspecify an input quiz file instead of fetching one "
        "from OpenTDB");
   puts("\t-a, --amount\n\t\tspecify the amount of questions (>=1); if "
@@ -34,6 +35,35 @@ void qz_args_help(const char * const prog) {
        "info (default), warn, or error");
 }
 
+void qz_args_list(void) {
+  puts("OpenTDB-compatible categories (case-insensitively matched, punctuation "
+       "matters):");
+  puts("\tArt");
+  puts("\tSports");
+  puts("\tAnimals");
+  puts("\tHistory");
+  puts("\tPolitics");
+  puts("\tVehicles");
+  puts("\tGeography");
+  puts("\tMythology");
+  puts("\tCelebrities");
+  puts("\tScience & Nature");
+  puts("\tScience: Gadgets");
+  puts("\tGeneral Knowledge");
+  puts("\tScience: Computers");
+  puts("\tEntertainment: Film");
+  puts("\tEntertainment: Books");
+  puts("\tEntertainment: Music");
+  puts("\tScience: Mathematics");
+  puts("\tEntertainment: Comics");
+  puts("\tEntertainment: Television");
+  puts("\tEntertainment: Board Games");
+  puts("\tEntertainment: Video Games");
+  puts("\tEntertainment: Musicals & Theatres");
+  puts("\tEntertainment: Cartoon & Animations");
+  puts("\tEntertainment: Japanese Anime & Manga");
+}
+
 qz_args qz_args_parse(const int argc, char ** argv) {
   qz_args args = {.amount = 10};
 
@@ -45,6 +75,9 @@ qz_args qz_args_parse(const int argc, char ** argv) {
       exit(EXIT_SUCCESS);
     } else if (!strcmp(arg, "-h") || !strcmp(arg, "--help")) {
       qz_args_help(argv[0]);
+      exit(EXIT_SUCCESS);
+    } else if (!strcmp(arg, "-l") || !strcmp(arg, "--list")) {
+      qz_args_list();
       exit(EXIT_SUCCESS);
     } else if (!strcmp(arg, "-f") || !strcmp(arg, "--file")) {
       if (i + 1 >= argc)
