@@ -28,7 +28,7 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
   if (!results || !yyjson_is_arr(results))
     qz_error("quizfile does not contain the `results` array");
 
-  size_t idx = 0, max = 0, score = 0, total = 0;
+  size_t idx = 0, max = 0, score = 0, total = 0, wrongs = 0;
   yyjson_val * result = NULL;
   char uabuf[256] = {0};
 
@@ -174,7 +174,7 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     if (((atoi(uabuf) == (int)(target + 1)) || (strcasecmp(uabuf, cor) == 0)) &&
         (score += gain))
       printf("%s=> correct, %zu point(s)!%s\n\n", QZ_GREEN, gain, QZ_RESET);
-    else
+    else if (++wrongs)
       printf("%s=> incorrect, no points! it was answer %zu, %s%s%s\n\n", QZ_RED,
              target + 1, QZ_IRED, ocor, QZ_RESET);
 
@@ -183,5 +183,14 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
       curl_free((void *)cor);
   }
 
-  printf("%s=> you scored %zu/%zu!%s\n", QZ_CYAN, score, total, QZ_RESET);
+  if (args.file || (!args.file && !strcasecmp(args.difficulty, "easy")))
+    printf("%s=> you scored %zu/%zu or %.1f%%!%s\n", QZ_CYAN, score, total,
+           (total == 0) ? 0.0 : ((double)score / total) * 100.0, QZ_RESET);
+  else
+    printf("%s=> you scored %zu/%zu or %.1f%%, with %zu/%zu correct "
+           "answers!%s\n",
+           QZ_CYAN, score, total,
+           (total == 0) ? 0.0 : ((double)score / total) * 100.0,
+           yyjson_arr_size(results) - wrongs, yyjson_arr_size(results),
+           QZ_RESET);
 }
