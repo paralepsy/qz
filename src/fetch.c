@@ -38,8 +38,9 @@ yyjson_doc * qz_json(qz_args args) {
   snprintf(buf, sizeof(buf), "amount=%u", args.amount);
   curl_url_set(url, CURLUPART_QUERY, buf, CURLU_APPENDQUERY);
 
-  if (args.difficulty &&
-      qz_regex_match("^(easy|medium|hard)$", args.difficulty)) {
+  if (args.difficulty && (!strcasecmp(args.difficulty, "easy") ||
+                          !strcasecmp(args.difficulty, "medium") ||
+                          !strcasecmp(args.difficulty, "hard"))) {
     qz_tolower(args.difficulty);
     snprintf(buf, sizeof(buf), "difficulty=%s", args.difficulty);
     curl_url_set(url, CURLUPART_QUERY, buf, CURLU_APPENDQUERY);

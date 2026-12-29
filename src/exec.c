@@ -66,12 +66,13 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
 
     yyjson_val * category = yyjson_obj_get(result, "category");
     const char * cat = yyjson_get_str(category);
+    cat = cat ? qz_unescape(cat, args) : NULL;
     if (!category)
       qz_info("question %zu is missing the `category` key, continuing", idx);
     else if (!cat)
       qz_info("question %zu's `category` key is not a string, continuing", idx);
     if (args.category && (!cat || strcasecmp(args.category, cat))) {
-      qz_info("question %zu's `category` key does not match -d/--category, "
+      qz_info("question %zu's `category` key does not match -c/--category, "
               "skipping",
               idx);
       continue;
@@ -118,8 +119,6 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
     yyjson_val * incorrect_answer = NULL;
 
     que = qz_unescape(que, args);
-    cat = cat ? qz_unescape(cat, args) : NULL;
-    dif = dif ? qz_unescape(dif, args) : NULL;
     printf("%s%s %s[%s%s%s%s] [%s]%s\n", QZ_CYAN, que, QZ_GRAY, QZ_IGRAY,
            cat ? cat : "?", QZ_RESET, QZ_GRAY, dif ? dif : "?", QZ_RESET);
     if (!args.file) {
@@ -180,8 +179,6 @@ void qz_exec(qz_args args, yyjson_doc * doc) {
              target + 1, QZ_IRED, ocor, QZ_RESET);
 
     free(ocor);
-    if (!args.file)
-      curl_free((void *)dif);
     if (!args.file)
       curl_free((void *)cor);
   }

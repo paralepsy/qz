@@ -4,7 +4,6 @@
 // IWYU pragma: begin_exports
 #include <ctype.h>
 #include <curl/curl.h>
-#include <regex.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,22 +32,6 @@ static inline char * qz_unescape(const char * string, qz_args args) {
   char * out = curl_easy_unescape(NULL, string, 0, NULL);
   if (!out)
     qz_error("curl_easy_unescape failed");
-  return out;
-}
-
-static inline bool qz_regex_match(const char * const pattern,
-                                  const char * const text) {
-  regex_t regex = {0};
-  regmatch_t matches[1] = {0};
-
-  if (regcomp(&regex, pattern, REG_EXTENDED | REG_ICASE | REG_NOSUB))
-    qz_error("failed to compile regex: %s", pattern);
-
-  bool out = false;
-  if (!regexec(&regex, text, 1, matches, 0))
-    out = true;
-
-  regfree(&regex);
   return out;
 }
 
